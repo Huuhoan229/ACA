@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chatbot Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fas fa-robot"></i>
+          <h1>AI Chatbot</h1>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/admin/dashboard" class="nav-item <%= page === 'dashboard' ? 'active' : '' %>">
+          <i class="fas fa-home"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="nav-section">
+          <div class="nav-section-title">CHAT AI</div>
+          
+          <a href="/admin/products" class="nav-item <%= page === 'products' ? 'active' : '' %>">
+            <i class="fas fa-box"></i>
+            <span>Sản phẩm & Quà tặng</span>
+          </a>
+
+          <a href="/admin/ai-settings" class="nav-item <%= page === 'ai-settings' ? 'active' : '' %>">
+            <i class="fas fa-brain"></i>
+            <span>Cấu hình AI</span>
+          </a>
+
+          <a href="/admin/image-gallery" class="nav-item <%= page === 'image-gallery' ? 'active' : '' %>">
+            <i class="fas fa-images"></i>
+            <span>Kho ảnh</span>
+          </a>
+
+          <a href="/admin/billing" class="nav-item <%= page === 'billing' ? 'active' : '' %>">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span>Thống kê chi phí</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">KHÁCH HÀNG</div>
+          
+          <a href="/admin/customers" class="nav-item <%= page === 'customers' ? 'active' : '' %>">
+            <i class="fas fa-users"></i>
+            <span>Thông tin khách hàng</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="bot-status">
+          <span class="status-label">Trạng thái Bot:</span>
+          <span class="status-indicator <%= settings?.bot_enabled === 'true' ? 'active' : 'inactive' %>" id="botStatus">
+            <%= settings?.bot_enabled === 'true' ? 'Đang chạy' : 'Đã tắt' %>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-wrapper">
+        <%- body %>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <%- script %>
+</body>
+</html>

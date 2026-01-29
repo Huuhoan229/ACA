@@ -1,0 +1,57 @@
+<div class="page-header">
+  <h1>Thông tin khách hàng</h1>
+  <p class="subtitle">Danh sách khách hàng đã tương tác với bot</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-users"></i> Danh sách khách hàng (<%= customers.length %>)</h2>
+  </div>
+  <div class="card-body">
+    <% if (customers.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Facebook ID</th>
+              <th>Tên</th>
+              <th>Số điện thoại</th>
+              <th>Địa chỉ</th>
+              <th>Thời gian đăng ký</th>
+              <th>Cập nhật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% customers.forEach(customer => { %>
+              <tr>
+                <td><code><%= customer.facebook_id %></code></td>
+                <td><%= customer.name || '-' %></td>
+                <td><%= customer.phone || '-' %></td>
+                <td><%= customer.address || '-' %></td>
+                <td><%= new Date(customer.created_at).toLocaleString('vi-VN') %></td>
+                <td><%= new Date(customer.updated_at).toLocaleString('vi-VN') %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <h3>Chưa có khách hàng nào</h3>
+        <p>Khách hàng sẽ xuất hiện ở đây khi họ nhắn tin với bot</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+code {
+  background: var(--lighter);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--primary);
+}
+</style>

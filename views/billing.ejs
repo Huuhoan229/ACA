@@ -1,0 +1,137 @@
+<div class="page-header">
+  <h1>Thống kê chi phí AI</h1>
+  <p class="subtitle">Theo dõi token usage và chi phí</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+      <i class="fas fa-comments"></i>
+    </div>
+    <div class="stat-info">
+      <h3><%= summary.totalRequests || 0 %></h3>
+      <p>Tổng yêu cầu</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+      <i class="fas fa-coins"></i>
+    </div>
+    <div class="stat-info">
+      <h3><%= (summary.totalTokens || 0).toLocaleString() %></h3>
+      <p>Tổng tokens</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+      <i class="fas fa-upload"></i>
+    </div>
+    <div class="stat-info">
+      <h3><%= (summary.totalInputTokens || 0).toLocaleString() %></h3>
+      <p>Input tokens</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+      <i class="fas fa-dollar-sign"></i>
+    </div>
+    <div class="stat-info">
+      <h3><%= (summary.totalCost || 0).toLocaleString('vi-VN') %>đ</h3>
+      <p>Tổng chi phí</p>
+    </div>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="card">
+  <div class="card-body">
+    <form id="filterForm" class="filter-bar">
+      <div class="form-group" style="margin: 0; flex: 1;">
+        <label>Từ ngày</label>
+        <input type="date" class="form-control" name="startDate" value="<%= startDate || '' %>">
+      </div>
+      <div class="form-group" style="margin: 0; flex: 1;">
+        <label>Đến ngày</label>
+        <input type="date" class="form-control" name="endDate" value="<%= endDate || '' %>">
+      </div>
+      <div style="display: flex; gap: 8px; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-filter"></i> Lọc
+        </button>
+        <a href="/admin/billing" class="btn btn-secondary">
+          <i class="fas fa-redo"></i> Reset
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Usage Table -->
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-list"></i> Chi tiết sử dụng</h2>
+  </div>
+  <div class="card-body">
+    <% if (usage.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Facebook ID</th>
+              <th>Provider</th>
+              <th>Model</th>
+              <th>Input</th>
+              <th>Output</th>
+              <th>Tổng</th>
+              <th>Chi phí (VNĐ)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% usage.forEach(item => { %>
+              <tr>
+                <td><%= new Date(item.created_at).toLocaleString('vi-VN') %></td>
+                <td><code><%= item.facebook_id %></code></td>
+                <td><%= item.provider %></td>
+                <td><%= item.model %></td>
+                <td><%= item.input_tokens.toLocaleString() %></td>
+                <td><%= item.output_tokens.toLocaleString() %></td>
+                <td><%= item.total_tokens.toLocaleString() %></td>
+                <td style="color: var(--primary); font-weight: 600;"><%= item.cost_vnd.toLocaleString('vi-VN') %>đ</td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-chart-line"></i>
+        <h3>Chưa có dữ liệu</h3>
+        <p>Dữ liệu thống kê sẽ xuất hiện khi bot bắt đầu hoạt động</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+code {
+  background: var(--lighter);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--primary);
+}
+</style>
+
+<script>
+document.getElementById('filterForm').addEventListener('submit', (e) => {
+  const formData = new FormData(e.target);
+  const params = new URLSearchParams(formData);
+  window.location.href = '/admin/billing?' + params.toString();
+});
+</script>

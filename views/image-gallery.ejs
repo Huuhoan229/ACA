@@ -1,0 +1,107 @@
+<div class="page-header">
+  <h1>Kho ảnh</h1>
+  <p class="subtitle">Quản lý ảnh sản phẩm để bot gửi cho khách hàng</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-images"></i> Thêm ảnh mới</h2>
+  </div>
+  <div class="card-body">
+    <form id="imageForm" enctype="multipart/form-data">
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+        <div class="form-group">
+          <label>Chọn sản phẩm *</label>
+          <select class="form-control" name="product_id" required>
+            <option value="">-- Chọn sản phẩm --</option>
+            <% products.forEach(product => { %>
+              <option value="<%= product.id %>"><%= product.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Mô tả ảnh (để AI biết khi nào gửi ảnh này) *</label>
+          <input type="text" class="form-control" name="description" required placeholder="VD: Hướng dẫn sử dụng, Kích thước chi tiết, Màu sắc thực tế">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Chọn ảnh *</label>
+        <input type="file" class="form-control" name="image" accept="image/*" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-upload"></i> Thêm ảnh
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Thư viện ảnh (<%= images.length %>)</h2>
+  </div>
+  <div class="card-body">
+    <% if (images.length > 0) { %>
+      <div class="gallery-grid">
+        <% images.forEach(image => { %>
+          <div class="gallery-item">
+            <img src="<%= image.image_url %>" alt="<%= image.description %>" class="gallery-image">
+            <div class="gallery-info">
+              <div class="gallery-product">
+                <i class="fas fa-box"></i> <%= image.product_name || 'Không có sản phẩm' %>
+              </div>
+              <div class="gallery-description"><%= image.description %></div>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteImage(<%= image.id %>)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-images"></i>
+        <h3>Chưa có ảnh nào trong kho</h3>
+        <p>Thêm ảnh để bot có thể gửi cho khách hàng khi cần</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+document.getElementById('imageForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  
+  try {
+    const response = await fetch('/admin/images', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await response.json();
+    if (data.success) {
+      location.reload();
+    } else {
+      alert('Lỗi: ' + data.error);
+    }
+  } catch (error) {
+    alert('Có lỗi xảy ra: ' + error.message);
+  }
+});
+
+async function deleteImage(id) {
+  if (!confirm('Bạn có chắc muốn xóa ảnh này?')) return;
+  
+  try {
+    const response = await fetch(`/admin/images/${id}`, { method: 'DELETE' });
+    const data = await response.json();
+    if (data.success) {
+      location.reload();
+    }
+  } catch (error) {
+    alert('Lỗi khi xóa: ' + error.message);
+  }
+}
+</script>

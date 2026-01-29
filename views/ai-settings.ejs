@@ -1,0 +1,226 @@
+<div class="page-header">
+  <h1>Cấu hình AI</h1>
+  <p class="subtitle">Training AI, Luật Thép và cài đặt AI Provider</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-brain"></i> Training AI - System Prompt</h2>
+  </div>
+  <div class="card-body">
+    <form id="promptForm">
+      <div class="form-group">
+        <label>System Prompt - Hướng dẫn cho AI</label>
+        <textarea class="form-control" name="ai_prompt" rows="6" style="min-height: 150px;"><%= settings.ai_prompt %></textarea>
+        <small style="color: var(--text-light); display: block; margin-top: 8px;">
+          Đây là prompt hướng dẫn AI cách trả lời khách hàng. Hãy mô tả tính cách, phong cách giao tiếp của bot.
+        </small>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> Lưu System Prompt
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-shield-alt"></i> Luật Thép (Iron Rules)</h2>
+  </div>
+  <div class="card-body">
+    <form id="ironRulesForm">
+      <div class="form-group">
+        <label>Luật Thép - Quy tắc bắt buộc</label>
+        <textarea class="form-control" name="iron_rules" rows="6" style="min-height: 150px;"><%= settings.iron_rules %></textarea>
+        <small style="color: var(--text-light); display: block; margin-top: 8px;">
+          Những quy tắc mà AI KHÔNG được phép vi phạm dù trong bất kỳ trường hợp nào. Ví dụ: "Không được bịa giá sản phẩm", "Không được hứa hẹn gì chưa có trong database"
+        </small>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> Lưu Luật Thép
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-cog"></i> Cấu hình AI Provider</h2>
+  </div>
+  <div class="card-body">
+    <form id="aiProviderForm">
+      <div class="form-group">
+        <label>Chọn AI Provider</label>
+        <select class="form-control" name="ai_provider" id="aiProvider">
+          <% Object.keys(providers).forEach(key => { %>
+            <option value="<%= key %>" <%= settings.ai_provider === key ? 'selected' : '' %>>
+              <%= providers[key].name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Chọn AI Model</label>
+        <select class="form-control" name="ai_model" id="aiModel">
+          <!-- Populated by JavaScript -->
+        </select>
+      </div>
+
+      <div id="modelInfo" class="form-group" style="padding: 16px; background: var(--lighter); border-radius: 10px; border: 1px solid var(--border);">
+        <strong>Chi phí token:</strong>
+        <div style="margin-top: 8px; color: var(--text-light);">
+          <div>Input: <span id="inputCost"></span> USD / 1M tokens</div>
+          <div>Output: <span id="outputCost"></span> USD / 1M tokens</div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> Lưu cấu hình AI
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2><i class="fas fa-user-check"></i> Thu thập thông tin khách hàng</h2>
+  </div>
+  <div class="card-body">
+    <form id="customerInfoForm">
+      <p style="margin-bottom: 20px; color: var(--text-light);">
+        Chọn thông tin cần hỏi khách hàng nếu họ chưa cung cấp:
+      </p>
+
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="askName" name="ask_name" <%= settings.ask_name === 'true' ? 'checked' : '' %>>
+          <label for="askName">Hỏi tên khách hàng</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="askPhone" name="ask_phone" <%= settings.ask_phone === 'true' ? 'checked' : '' %>>
+          <label for="askPhone">Hỏi số điện thoại</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="askAddress" name="ask_address" <%= settings.ask_address === 'true' ? 'checked' : '' %>>
+          <label for="askAddress">Hỏi địa chỉ giao hàng</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Số tin nhắn ngữ cảnh (bộ nhớ)</label>
+        <input type="number" class="form-control" name="context_messages" value="<%= settings.context_messages || 10 %>" min="1" max="50">
+        <small style="color: var(--text-light); display: block; margin-top: 8px;">
+          Bot sẽ đọc lại N tin nhắn gần nhất để hiểu ngữ cảnh trước khi trả lời
+        </small>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> Lưu cài đặt
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+const providers = <%- JSON.stringify(providers) %>;
+
+// Populate models based on provider
+function updateModels() {
+  const provider = document.getElementById('aiProvider').value;
+  const modelSelect = document.getElementById('aiModel');
+  const models = providers[provider].models;
+  
+  modelSelect.innerHTML = '';
+  models.forEach(model => {
+    const option = document.createElement('option');
+    option.value = model.id;
+    option.textContent = `${model.name} ($${model.inputCost}/$${model.outputCost} per 1M tokens)`;
+    if (model.id === '<%= settings.ai_model %>') {
+      option.selected = true;
+    }
+    modelSelect.appendChild(option);
+  });
+  
+  updateModelInfo();
+}
+
+function updateModelInfo() {
+  const provider = document.getElementById('aiProvider').value;
+  const modelId = document.getElementById('aiModel').value;
+  const model = providers[provider].models.find(m => m.id === modelId);
+  
+  if (model) {
+    document.getElementById('inputCost').textContent = model.inputCost;
+    document.getElementById('outputCost').textContent = model.outputCost;
+  }
+}
+
+document.getElementById('aiProvider').addEventListener('change', updateModels);
+document.getElementById('aiModel').addEventListener('change', updateModelInfo);
+
+// Initialize
+updateModels();
+
+// Form submissions
+async function submitForm(formId, data) {
+  try {
+    const response = await fetch('/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (result.success) {
+      showNotification('Đã lưu thành công!', 'success');
+    } else {
+      showNotification('Lỗi: ' + result.error, 'error');
+    }
+  } catch (error) {
+    showNotification('Lỗi: ' + error.message, 'error');
+  }
+}
+
+document.getElementById('promptForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  await submitForm('promptForm', Object.fromEntries(formData));
+});
+
+document.getElementById('ironRulesForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  await submitForm('ironRulesForm', Object.fromEntries(formData));
+});
+
+document.getElementById('aiProviderForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  await submitForm('aiProviderForm', Object.fromEntries(formData));
+});
+
+document.getElementById('customerInfoForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    ask_name: document.getElementById('askName').checked ? 'true' : 'false',
+    ask_phone: document.getElementById('askPhone').checked ? 'true' : 'false',
+    ask_address: document.getElementById('askAddress').checked ? 'true' : 'false',
+    context_messages: document.querySelector('[name="context_messages"]').value
+  };
+  await submitForm('customerInfoForm', data);
+});
+
+function showNotification(message, type) {
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  notification.textContent = message;
+  document.body.appendChild(notification);
+  setTimeout(() => notification.remove(), 3000);
+}
+</script>

@@ -1,0 +1,333 @@
+<div class="page-header">
+  <h1>Quản lý Sản phẩm & Quà tặng</h1>
+  <p class="subtitle">Thêm, sửa, xóa sản phẩm và quà tặng cho chatbot</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('products')">
+    <i class="fas fa-box"></i> Sản phẩm
+  </button>
+  <button class="tab" onclick="switchTab('gifts')">
+    <i class="fas fa-gift"></i> Quà tặng
+  </button>
+</div>
+
+<!-- Products Tab -->
+<div id="productsTab" class="tab-content">
+  <div class="products-header">
+    <h2>Danh sách sản phẩm (<%= products.length %>)</h2>
+    <button class="btn btn-primary" onclick="openProductModal()">
+      <i class="fas fa-plus"></i> Thêm sản phẩm
+    </button>
+  </div>
+
+  <% if (products.length > 0) { %>
+    <div class="products-grid">
+      <% products.forEach(product => { %>
+        <div class="product-card">
+          <% if (product.image_url) { %>
+            <img src="<%= product.image_url %>" alt="<%= product.name %>" class="product-image">
+          <% } else { %>
+            <div class="product-image" style="display: flex; align-items: center; justify-content: center; color: var(--text-light);">
+              <i class="fas fa-image" style="font-size: 48px;"></i>
+            </div>
+          <% } %>
+          <div class="product-info">
+            <div class="product-name"><%= product.name %></div>
+            <div class="product-price"><%= product.price.toLocaleString('vi-VN') %>đ</div>
+            <div class="product-description"><%= product.description || 'Chưa có mô tả' %></div>
+            
+            <div class="product-badges">
+              <% if (product.freeship) { %>
+                <span class="badge freeship">
+                  <i class="fas fa-shipping-fast"></i> Freeship
+                </span>
+              <% } %>
+              <% if (product.gifts) { %>
+                <span class="badge gift">
+                  <i class="fas fa-gift"></i> Có quà
+                </span>
+              <% } %>
+            </div>
+
+            <div class="product-actions">
+              <button class="btn btn-primary btn-sm" onclick='editProduct(<%= JSON.stringify(product) %>)'>
+                <i class="fas fa-edit"></i> Sửa
+              </button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteProduct(<%= product.id %>)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <i class="fas fa-box-open"></i>
+      <h3>Chưa có sản phẩm nào</h3>
+      <p>Thêm sản phẩm đầu tiên để chatbot có thể tư vấn cho khách hàng</p>
+    </div>
+  <% } %>
+</div>
+
+<!-- Gifts Tab -->
+<div id="giftsTab" class="tab-content" style="display: none;">
+  <div class="products-header">
+    <h2>Danh sách quà tặng (<%= gifts.length %>)</h2>
+    <button class="btn btn-primary" onclick="openGiftModal()">
+      <i class="fas fa-plus"></i> Thêm quà tặng
+    </button>
+  </div>
+
+  <% if (gifts.length > 0) { %>
+    <div class="products-grid">
+      <% gifts.forEach(gift => { %>
+        <div class="product-card">
+          <% if (gift.image_url) { %>
+            <img src="<%= gift.image_url %>" alt="<%= gift.name %>" class="product-image">
+          <% } else { %>
+            <div class="product-image" style="display: flex; align-items: center; justify-content: center; color: var(--text-light);">
+              <i class="fas fa-gift" style="font-size: 48px;"></i>
+            </div>
+          <% } %>
+          <div class="product-info">
+            <div class="product-name"><%= gift.name %></div>
+            <div class="product-description"><%= gift.description || 'Chưa có mô tả' %></div>
+            <div class="product-actions">
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteGift(<%= gift.id %>)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <i class="fas fa-gift"></i>
+      <h3>Chưa có quà tặng nào</h3>
+      <p>Thêm quà tặng để đính kèm với sản phẩm</p>
+    </div>
+  <% } %>
+</div>
+
+<!-- Product Modal -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="productModalTitle">Thêm sản phẩm mới</h3>
+      <button class="modal-close" onclick="closeProductModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="productForm" enctype="multipart/form-data">
+        <input type="hidden" id="productId" name="id">
+        
+        <div class="form-group">
+          <label>Tên sản phẩm *</label>
+          <input type="text" class="form-control" id="productName" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label>Giá (VNĐ) *</label>
+          <input type="number" class="form-control" id="productPrice" name="price" required>
+        </div>
+
+        <div class="form-group">
+          <label>Mô tả</label>
+          <textarea class="form-control" id="productDescription" name="description"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Ảnh sản phẩm</label>
+          <input type="file" class="form-control" id="productImage" name="image" accept="image/*">
+        </div>
+
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="productFreeship" name="freeship">
+            <label for="productFreeship">Freeship</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Quà tặng kèm theo</label>
+          <select class="form-control" id="productGifts" name="gifts">
+            <option value="">-- Chọn quà tặng --</option>
+            <% gifts.forEach(gift => { %>
+              <option value="<%= gift.name %>"><%= gift.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Hủy</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Lưu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Gift Modal -->
+<div id="giftModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Thêm quà tặng mới</h3>
+      <button class="modal-close" onclick="closeGiftModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="giftForm" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Tên quà tặng *</label>
+          <input type="text" class="form-control" id="giftName" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label>Mô tả</label>
+          <textarea class="form-control" id="giftDescription" name="description"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Ảnh quà tặng</label>
+          <input type="file" class="form-control" id="giftImage" name="image" accept="image/*">
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeGiftModal()">Hủy</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Lưu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tc => tc.style.display = 'none');
+  
+  if (tab === 'products') {
+    document.querySelector('.tab:first-child').classList.add('active');
+    document.getElementById('productsTab').style.display = 'block';
+  } else {
+    document.querySelector('.tab:last-child').classList.add('active');
+    document.getElementById('giftsTab').style.display = 'block';
+  }
+}
+
+// Product modal
+let editingProductId = null;
+
+function openProductModal() {
+  editingProductId = null;
+  document.getElementById('productModalTitle').textContent = 'Thêm sản phẩm mới';
+  document.getElementById('productForm').reset();
+  document.getElementById('productModal').classList.add('show');
+}
+
+function closeProductModal() {
+  document.getElementById('productModal').classList.remove('show');
+}
+
+function editProduct(product) {
+  editingProductId = product.id;
+  document.getElementById('productModalTitle').textContent = 'Sửa sản phẩm';
+  document.getElementById('productName').value = product.name;
+  document.getElementById('productPrice').value = product.price;
+  document.getElementById('productDescription').value = product.description || '';
+  document.getElementById('productFreeship').checked = product.freeship;
+  document.getElementById('productGifts').value = product.gifts || '';
+  document.getElementById('productModal').classList.add('show');
+}
+
+document.getElementById('productForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  
+  try {
+    const url = editingProductId ? `/admin/products/${editingProductId}` : '/admin/products';
+    const method = editingProductId ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method: method,
+      body: formData
+    });
+    
+    const data = await response.json();
+    if (data.success) {
+      location.reload();
+    } else {
+      alert('Lỗi: ' + data.error);
+    }
+  } catch (error) {
+    alert('Có lỗi xảy ra: ' + error.message);
+  }
+});
+
+async function deleteProduct(id) {
+  if (!confirm('Bạn có chắc muốn xóa sản phẩm này?')) return;
+  
+  try {
+    const response = await fetch(`/admin/products/${id}`, { method: 'DELETE' });
+    const data = await response.json();
+    if (data.success) {
+      location.reload();
+    }
+  } catch (error) {
+    alert('Lỗi khi xóa: ' + error.message);
+  }
+}
+
+// Gift modal
+function openGiftModal() {
+  document.getElementById('giftForm').reset();
+  document.getElementById('giftModal').classList.add('show');
+}
+
+function closeGiftModal() {
+  document.getElementById('giftModal').classList.remove('show');
+}
+
+document.getElementById('giftForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  
+  try {
+    const response = await fetch('/admin/gifts', {
+      method: 'POST',
+      body: formData
+    });
+    
+    const data = await response.json();
+    if (data.success) {
+      location.reload();
+    }
+  } catch (error) {
+    alert('Có lỗi xảy ra: ' + error.message);
+  }
+});
+
+async function deleteGift(id) {
+  if (!confirm('Bạn có chắc muốn xóa quà tặng này?')) return;
+  
+  try {
+    const response = await fetch(`/admin/gifts/${id}`, { method: 'DELETE' });
+    const data = await response.json();
+    if (data.success) {
+      location.reload();
+    }
+  } catch (error) {
+    alert('Lỗi khi xóa: ' + error.message);
+  }
+}
+</script>
